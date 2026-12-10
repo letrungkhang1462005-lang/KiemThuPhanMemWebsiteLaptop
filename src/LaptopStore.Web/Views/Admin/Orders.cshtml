@@ -1,0 +1,232 @@
+@{
+    ViewData["Title"] = "Quản trị Đơn hàng";
+}
+
+<div class="container py-4">
+    <!-- Admin Nav -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+        <div>
+            <span class="badge bg-warning text-dark mb-1">ADMIN PORTAL</span>
+            <h3 class="fw-bold mb-0">Quản lý Đơn đặt hàng</h3>
+        </div>
+        <ul class="nav nav-pills admin-nav-pills gap-2">
+            <li class="nav-item"><a class="nav-link bg-white border" href="/Admin/Products"><i class="bi bi-laptop me-1"></i>Sản phẩm</a></li>
+            <li class="nav-item"><a class="nav-link active" href="/Admin/Orders"><i class="bi bi-box-seam me-1"></i>Đơn hàng</a></li>
+            <li class="nav-item"><a class="nav-link bg-white border" href="/Admin/Users"><i class="bi bi-people me-1"></i>Người dùng</a></li>
+        </ul>
+    </div>
+
+    <!-- Bộ lọc đơn hàng -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <form id="adminOrderFilterForm" class="d-flex flex-wrap gap-2">
+                <input type="text" id="aoKeyword" class="form-control form-control-sm" placeholder="Mã đơn, tên, SĐT, email..." style="width: 240px;" />
+                <select id="aoStatus" class="form-select form-select-sm" style="width: 170px;">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="Pending">Chờ xác nhận</option>
+                    <option value="Shipping">Đang giao</option>
+                    <option value="Completed">Hoàn thành</option>
+                    <option value="Cancelled">Đã hủy</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-dark"><i class="bi bi-funnel me-1"></i>Lọc đơn</button>
+            </form>
+            <div class="small text-muted" id="aoSummaryText"></div>
+        </div>
+    </div>
+
+    <!-- Danh sách đơn -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Ngày đặt</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Cập nhật luồng trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody id="adminOrdersTbody">
+                    <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="mt-3 d-flex justify-content-center">
+        <ul class="pagination pagination-sm" id="adminOrderPagination"></ul>
+    </nav>
+</div>
+
+<!-- Modal Xem Chi tiết Đơn hàng -->
+<div class="modal fade" id="adminOrderDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-slate-900 text-light">
+                <h5 class="modal-title fw-bold" id="aodTitle">Chi tiết đơn hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="aodBody"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentPage = 1;
+    let aodModal;
+
+    async function loadAdminOrders(page = 1) {
+        currentPage = page;
+        const tbody = document.getElementById("adminOrdersTbody");
+        const pagination = document.getElementById("adminOrderPagination");
+        const kw = document.getElementById("aoKeyword").value.trim();
+        const status = document.getElementById("aoStatus").value;
+
+        const params = new URLSearchParams({ page, pageSize: 10 });
+        if (kw) params.set("keyword", kw);
+        if (status) params.set("status", status);
+
+        try {
+            const res = await ApiClient.request(`/api/admin/orders?${params.toString()}`);
+            const paged = res.data;
+            document.getElementById("aoSummaryText").textContent = `Tổng số: ${paged.totalItems} đơn hàng`;
+
+            if (!paged.items || paged.items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Không tìm thấy đơn hàng nào.</td></tr>`;
+                pagination.innerHTML = "";
+                return;
+            }
+
+            tbody.innerHTML = paged.items.map(o => {
+                let actions = `<button class="btn btn-sm btn-outline-secondary me-1" onclick="showAdminOrderDetail(${o.id})" title="Xem chi tiết"><i class="bi bi-eye"></i></button>`;
+
+                if (o.status === "Pending") {
+                    actions += `
+                        <button class="btn btn-sm btn-info text-dark fw-semibold me-1" onclick="changeOrderStatus(${o.id}, 'Shipping')">
+                            <i class="bi bi-truck me-1"></i>Giao hàng
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="changeOrderStatus(${o.id}, 'Cancelled')">
+                            Hủy
+                        </button>`;
+                } else if (o.status === "Shipping") {
+                    actions += `
+                        <button class="btn btn-sm btn-success fw-semibold me-1" onclick="changeOrderStatus(${o.id}, 'Completed')">
+                            <i class="bi bi-check2-all me-1"></i>Hoàn thành
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="changeOrderStatus(${o.id}, 'Cancelled')">
+                            Hủy giao
+                        </button>`;
+                }
+
+                return `
+                    <tr>
+                        <td class="fw-bold text-primary">${ApiClient.escapeHtml(o.orderCode)}</td>
+                        <td>
+                            <div class="fw-semibold small">${ApiClient.escapeHtml(o.receiverName)} (${ApiClient.escapeHtml(o.receiverPhone)})</div>
+                            <small class="text-muted">${ApiClient.escapeHtml(o.userEmail)}</small>
+                        </td>
+                        <td class="small">${ApiClient.formatDate(o.createdAt)}</td>
+                        <td class="fw-bold text-danger">${ApiClient.formatVnd(o.totalAmount)}</td>
+                        <td>${ApiClient.getStatusBadgeHtml(o.status, o.statusText)}</td>
+                        <td class="text-end text-nowrap">${actions}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            let pagesHtml = "";
+            if (paged.totalPages > 1) {
+                for (let i = 1; i <= paged.totalPages; i++) {
+                    pagesHtml += `<li class="page-item ${i === paged.page ? 'active' : ''}">
+                        <button class="page-link" onclick="loadAdminOrders(${i})">${i}</button>
+                    </li>`;
+                }
+            }
+            pagination.innerHTML = pagesHtml;
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-danger text-center py-3">${ApiClient.escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    async function changeOrderStatus(orderId, newStatus) {
+        let cancelReason = null;
+        if (newStatus === "Cancelled") {
+            cancelReason = prompt("Nhập lý do hủy đơn hàng (Tồn kho sẽ tự động được hoàn lại):", "Quản trị viên hủy đơn");
+            if (cancelReason === null) return;
+        } else {
+            const vnLabel = newStatus === "Shipping" ? "Đang giao" : "Hoàn thành";
+            if (!confirm(`Chuyển trạng thái đơn hàng #${orderId} sang '${vnLabel}'?`)) return;
+        }
+
+        try {
+            const res = await ApiClient.request(`/api/admin/orders/${orderId}/status`, {
+                method: "PATCH",
+                body: { status: newStatus, cancelReason: cancelReason || null }
+            });
+            ApiClient.showToast(res.message);
+            await loadAdminOrders(currentPage);
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    async function showAdminOrderDetail(orderId) {
+        try {
+            const res = await ApiClient.request(`/api/orders/${orderId}`);
+            const o = res.data;
+            document.getElementById("aodTitle").textContent = `Chi tiết đơn hàng ${o.orderCode}`;
+
+            const itemsRows = o.items.map(i => `
+                <tr>
+                    <td>${ApiClient.escapeHtml(i.productName)}</td>
+                    <td class="text-end">${ApiClient.formatVnd(i.unitPrice)}</td>
+                    <td class="text-center">${i.quantity}</td>
+                    <td class="text-end fw-bold">${ApiClient.formatVnd(i.lineTotal)}</td>
+                </tr>
+            `).join("");
+
+            document.getElementById("aodBody").innerHTML = `
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <div><strong>Tài khoản đặt:</strong> ${ApiClient.escapeHtml(o.userEmail)} (User ID: #${o.userId})</div>
+                        <div><strong>Người nhận:</strong> ${ApiClient.escapeHtml(o.receiverName)} - ${ApiClient.escapeHtml(o.receiverPhone)}</div>
+                        <div><strong>Địa chỉ:</strong> ${ApiClient.escapeHtml(o.shippingAddress)}</div>
+                        ${o.note ? `<div class="text-muted small"><strong>Ghi chú:</strong> ${ApiClient.escapeHtml(o.note)}</div>` : ""}
+                        ${o.cancelReason ? `<div class="text-danger small mt-1"><strong>Lý do hủy:</strong> ${ApiClient.escapeHtml(o.cancelReason)}</div>` : ""}
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <div class="mb-1">${ApiClient.getStatusBadgeHtml(o.status, o.statusText)}</div>
+                        <div class="small text-muted">Tạo lúc: ${ApiClient.formatDate(o.createdAt)}</div>
+                        ${o.updatedAt ? `<div class="small text-muted">Cập nhật: ${ApiClient.formatDate(o.updatedAt)}</div>` : ""}
+                    </div>
+                </div>
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-center">SL</th><th class="text-end">Thành tiền</th></tr>
+                    </thead>
+                    <tbody>${itemsRows}</tbody>
+                    <tfoot>
+                        <tr><th colspan="3" class="text-end">Tổng thanh toán (${ApiClient.escapeHtml(o.paymentMethod)}):</th><th class="text-end text-danger">${ApiClient.formatVnd(o.totalAmount)}</th></tr>
+                    </tfoot>
+                </table>
+            `;
+            aodModal.show();
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!ApiClient.requireAuth(true)) return;
+        aodModal = new bootstrap.Modal(document.getElementById("adminOrderDetailModal"));
+        loadAdminOrders(1);
+
+        document.getElementById("adminOrderFilterForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            loadAdminOrders(1);
+        });
+    });
+</script>
+}

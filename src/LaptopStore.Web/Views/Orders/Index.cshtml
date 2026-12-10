@@ -1,0 +1,259 @@
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h3 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff text-primary me-2"></i>Đơn hàng của tôi</h3>
+        <div class="btn-group btn-group-sm" role="group" id="orderStatusTabs">
+            <button type="button" class="btn btn-dark active" data-status="">Tất cả</button>
+            <button type="button" class="btn btn-outline-dark" data-status="Pending">Chờ xác nhận</button>
+            <button type="button" class="btn btn-outline-dark" data-status="Shipping">Đang giao</button>
+            <button type="button" class="btn btn-outline-dark" data-status="Completed">Hoàn thành</button>
+            <button type="button" class="btn btn-outline-dark" data-status="Cancelled">Đã hủy</button>
+        </div>
+    </div>
+
+    <div id="myOrdersContainer">
+        <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+    </div>
+
+    <nav class="mt-3 d-flex justify-content-center">
+        <ul class="pagination pagination-sm" id="myOrdersPagination"></ul>
+    </nav>
+</div>
+
+<!-- Modal Chi tiết Đơn hàng -->
+<div class="modal fade" id="orderDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-slate-900 text-light">
+                <h5 class="modal-title fw-bold" id="odModalTitle">Chi tiết đơn hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="odModalBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Hủy đơn hàng -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Xác nhận hủy đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cancelOrderId" />
+                <p class="small text-muted">Bạn chỉ có thể hủy đơn khi còn ở trạng thái <strong>Chờ xác nhận</strong>. Số lượng tồn kho sẽ được hoàn lại tự động.</p>
+                <label class="form-label small fw-semibold">Lý do hủy đơn</label>
+                <textarea class="form-control" id="cancelReasonInput" rows="2" maxlength="300" placeholder="Ví dụ: Thay đổi địa chỉ nhận hàng hoặc muốn đổi mẫu laptop khác..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-danger btn-sm fw-semibold" id="btnConfirmCancelOrder">Xác nhận hủy đơn</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentStatus = "";
+    let currentPage = 1;
+    let detailModal, cancelModal;
+
+    async function loadMyOrders(page = 1) {
+        currentPage = page;
+        const container = document.getElementById("myOrdersContainer");
+        const pagination = document.getElementById("myOrdersPagination");
+
+        const params = new URLSearchParams({ page, pageSize: 8 });
+        if (currentStatus) params.set("status", currentStatus);
+
+        try {
+            const res = await ApiClient.request(`/api/orders/my-orders?${params.toString()}`);
+            const paged = res.data;
+
+            if (!paged.items || paged.items.length === 0) {
+                container.innerHTML = `
+                    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+                        <div class="card-body">
+                            <i class="bi bi-inbox fs-1 text-secondary"></i>
+                            <p class="mt-2 mb-3 text-muted">Chưa có đơn hàng nào trong mục này.</p>
+                            <a href="/Products" class="btn btn-sm btn-primary">Mua sắm ngay</a>
+                        </div>
+                    </div>`;
+                pagination.innerHTML = "";
+                return;
+            }
+
+            const rows = paged.items.map(o => {
+                const cancelBtn = o.status === "Pending"
+                    ? `<button class="btn btn-sm btn-outline-danger ms-1" onclick="openCancelModal(${o.id})">Hủy đơn</button>`
+                    : "";
+
+                return `
+                    <tr>
+                        <td class="fw-bold text-primary">${ApiClient.escapeHtml(o.orderCode)}</td>
+                        <td>${ApiClient.formatDate(o.createdAt)}</td>
+                        <td>
+                            <div class="fw-semibold">${ApiClient.escapeHtml(o.receiverName)}</div>
+                            <small class="text-muted">${ApiClient.escapeHtml(o.receiverPhone)}</small>
+                        </td>
+                        <td class="fw-bold text-danger">${ApiClient.formatVnd(o.totalAmount)}</td>
+                        <td>${ApiClient.getStatusBadgeHtml(o.status, o.statusText)}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewOrderDetail(${o.id})">
+                                <i class="bi bi-eye me-1"></i>Chi tiết
+                            </button>
+                            ${cancelBtn}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Người nhận</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            let pagesHtml = "";
+            if (paged.totalPages > 1) {
+                for (let i = 1; i <= paged.totalPages; i++) {
+                    pagesHtml += `<li class="page-item ${i === paged.page ? 'active' : ''}">
+                        <button class="page-link" onclick="loadMyOrders(${i})">${i}</button>
+                    </li>`;
+                }
+            }
+            pagination.innerHTML = pagesHtml;
+        } catch (err) {
+            container.innerHTML = `<div class="alert alert-danger">${ApiClient.escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    async function viewOrderDetail(orderId) {
+        try {
+            const res = await ApiClient.request(`/api/orders/${orderId}`);
+            const o = res.data;
+            document.getElementById("odModalTitle").textContent = `Đơn hàng ${o.orderCode}`;
+
+            const itemsHtml = o.items.map(i => `
+                <tr>
+                    <td>${ApiClient.escapeHtml(i.productName)}</td>
+                    <td class="text-end">${ApiClient.formatVnd(i.unitPrice)}</td>
+                    <td class="text-center">${i.quantity}</td>
+                    <td class="text-end fw-bold">${ApiClient.formatVnd(i.lineTotal)}</td>
+                </tr>
+            `).join("");
+
+            const cancelNoteHtml = o.cancelReason
+                ? `<div class="alert alert-danger small py-2 mt-2 mb-0"><strong>Lý do hủy:</strong> ${ApiClient.escapeHtml(o.cancelReason)}</div>`
+                : "";
+
+            document.getElementById("odModalBody").innerHTML = `
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Người nhận & Liên hệ</div>
+                        <div class="fw-bold">${ApiClient.escapeHtml(o.receiverName)} - ${ApiClient.escapeHtml(o.receiverPhone)}</div>
+                        <div class="small">${ApiClient.escapeHtml(o.shippingAddress)}</div>
+                        ${o.note ? `<div class="small text-muted fst-italic mt-1">Ghi chú: ${ApiClient.escapeHtml(o.note)}</div>` : ""}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <div class="mb-1">${ApiClient.getStatusBadgeHtml(o.status, o.statusText)}</div>
+                        <div class="small text-muted">Ngày đặt: ${ApiClient.formatDate(o.createdAt)}</div>
+                        <div class="small text-muted">Thanh toán: <strong>${ApiClient.escapeHtml(o.paymentMethod)}</strong></div>
+                    </div>
+                </div>
+                ${cancelNoteHtml}
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm Laptop</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>${itemsHtml}</tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">Tổng cộng thanh toán:</th>
+                                <th class="text-end text-danger fs-6">${ApiClient.formatVnd(o.totalAmount)}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+            detailModal.show();
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    function openCancelModal(orderId) {
+        document.getElementById("cancelOrderId").value = orderId;
+        document.getElementById("cancelReasonInput").value = "";
+        cancelModal.show();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!ApiClient.requireAuth(false)) return;
+
+        detailModal = new bootstrap.Modal(document.getElementById("orderDetailModal"));
+        cancelModal = new bootstrap.Modal(document.getElementById("cancelOrderModal"));
+
+        await loadMyOrders(1);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const openId = urlParams.get("open");
+        if (openId) {
+            viewOrderDetail(Number(openId));
+        }
+
+        document.querySelectorAll("#orderStatusTabs button").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#orderStatusTabs button").forEach(b => {
+                    b.className = "btn btn-outline-dark";
+                });
+                btn.className = "btn btn-dark active";
+                currentStatus = btn.dataset.status;
+                loadMyOrders(1);
+            });
+        });
+
+        document.getElementById("btnConfirmCancelOrder").addEventListener("click", async () => {
+            const id = document.getElementById("cancelOrderId").value;
+            const reason = document.getElementById("cancelReasonInput").value.trim();
+            try {
+                const res = await ApiClient.request(`/api/orders/${id}/cancel`, {
+                    method: "PATCH",
+                    body: { cancelReason: reason || null }
+                });
+                cancelModal.hide();
+                ApiClient.showToast(res.message);
+                await loadMyOrders(currentPage);
+            } catch (err) {
+                ApiClient.showToast(err.message, "error");
+            }
+        });
+    });
+</script>
+}

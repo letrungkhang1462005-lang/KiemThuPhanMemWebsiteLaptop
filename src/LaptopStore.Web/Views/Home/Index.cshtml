@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="container py-4">
+    <!-- Hero Section -->
+    <section class="hero-banner p-4 p-lg-5 mb-4 shadow">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7">
+                <span class="badge bg-info text-dark fw-bold mb-3 px-3 py-2">
+                    <i class="bi bi-stars me-1"></i>HỆ THỐNG BÁN LAPTOP CHÍNH HÃNG 2026
+                </span>
+                <h1 class="display-5 fw-extrabold mb-3">
+                    Sức mạnh hiệu năng cho <span class="text-info">Lập trình, Gaming & Đồ họa</span>
+                </h1>
+                <p class="lead text-light text-opacity-75 mb-4">
+                    Khám phá hơn 18+ dòng Laptop cao cấp từ ASUS ROG, Dell XPS, MacBook Pro M3, Lenovo Legion với giá minh bạch và đặt hàng COD tức thì.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/Products" class="btn btn-info btn-lg text-dark fw-bold px-4">
+                        <i class="bi bi-grid-fill me-2"></i>Khám phá ngay
+                    </a>
+                    <a href="/Products?keyword=RTX" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-gpu-card me-2"></i>Laptop Gaming RTX
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="p-4 rounded-4 bg-slate-800 bg-opacity-75 border border-secondary border-opacity-50 text-start">
+                    <h5 class="text-info fw-bold mb-3"><i class="bi bi-PatchCheck-fill me-1"></i>Cam kết dịch vụ</h5>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="bi bi-truck fs-3 text-info"></i>
+                        <div>
+                            <div class="fw-semibold">Thanh toán COD toàn quốc</div>
+                            <small class="text-secondary">Kiểm tra máy trước khi thanh toán</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="bi bi-shield-check fs-3 text-success"></i>
+                        <div>
+                            <div class="fw-semibold">Bảo hành chính hãng 24 tháng</div>
+                            <small class="text-secondary">1 đổi 1 trong 15 ngày đầu nếu lỗi NSX</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-cpu fs-3 text-warning"></i>
+                        <div>
+                            <div class="fw-semibold">Cấu hình chuẩn xác, tồn kho thực</div>
+                            <small class="text-secondary">Đồng bộ trực tiếp qua hệ thống RESTful API</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thương hiệu nổi bật -->
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-tags-fill text-primary me-2"></i>Thương hiệu nổi bật</h5>
+            <a href="/Products" class="text-decoration-none small fw-semibold">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div id="homeBrandList" class="d-flex flex-wrap gap-2">
+            <span class="text-muted small">Đang tải thương hiệu...</span>
+        </div>
+    </section>
+
+    <!-- Laptop mới nhất -->
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-fire text-danger me-2"></i>Laptop Mới Nhất</h4>
+            <a href="/Products" class="btn btn-sm btn-outline-primary">Xem toàn bộ danh mục</a>
+        </div>
+        <div id="homeProductsGrid" class="row g-4">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <div class="mt-2 text-muted">Đang tải dữ liệu từ API...</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        // 1. Load danh sách thương hiệu
+        try {
+            const brandRes = await ApiClient.request("/api/products/brands");
+            const brands = brandRes.data || [];
+            const brandContainer = document.getElementById("homeBrandList");
+            if (brands.length > 0) {
+                brandContainer.innerHTML = brands.map(b =>
+                    `<a href="/Products?brand=${encodeURIComponent(b)}" class="brand-chip">${ApiClient.escapeHtml(b)}</a>`
+                ).join("");
+            }
+        } catch (err) {
+            document.getElementById("homeBrandList").innerHTML = `<span class="text-danger small">${ApiClient.escapeHtml(err.message)}</span>`;
+        }
+
+        // 2. Load 6 laptop mới nhất
+        const grid = document.getElementById("homeProductsGrid");
+        try {
+            const prodRes = await ApiClient.request("/api/products?page=1&pageSize=6&sortBy=newest");
+            const items = prodRes.data?.items || [];
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-12"><div class="alert alert-info">Chưa có sản phẩm nào trong hệ thống.</div></div>`;
+                return;
+            }
+            grid.innerHTML = items.map(p => ApiClient.renderProductCard(p)).join("");
+        } catch (err) {
+            grid.innerHTML = `<div class="col-12"><div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>${ApiClient.escapeHtml(err.message)}</div></div>`;
+        }
+    });
+</script>
+}

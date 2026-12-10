@@ -1,0 +1,165 @@
+@{
+    ViewData["Title"] = "Quản trị Người dùng";
+}
+
+<div class="container py-4">
+    <!-- Admin Nav -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+        <div>
+            <span class="badge bg-warning text-dark mb-1">ADMIN PORTAL</span>
+            <h3 class="fw-bold mb-0">Quản lý Tài khoản Người dùng</h3>
+        </div>
+        <ul class="nav nav-pills admin-nav-pills gap-2">
+            <li class="nav-item"><a class="nav-link bg-white border" href="/Admin/Products"><i class="bi bi-laptop me-1"></i>Sản phẩm</a></li>
+            <li class="nav-item"><a class="nav-link bg-white border" href="/Admin/Orders"><i class="bi bi-box-seam me-1"></i>Đơn hàng</a></li>
+            <li class="nav-item"><a class="nav-link active" href="/Admin/Users"><i class="bi bi-people me-1"></i>Người dùng</a></li>
+        </ul>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <form id="adminUserFilterForm" class="d-flex flex-wrap gap-2">
+                <input type="text" id="auKeyword" class="form-control form-control-sm" placeholder="Tìm họ tên, email, SĐT..." style="width: 240px;" />
+                <select id="auIsLocked" class="form-select form-select-sm" style="width: 180px;">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="false">Đang hoạt động</option>
+                    <option value="true">Đã bị khóa</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-dark"><i class="bi bi-search me-1"></i>Lọc</button>
+            </form>
+            <div class="small text-muted" id="auTotalText"></div>
+        </div>
+    </div>
+
+    <!-- Bảng User -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ và tên</th>
+                        <th>Email & SĐT</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="adminUsersTbody">
+                    <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="mt-3 d-flex justify-content-center">
+        <ul class="pagination pagination-sm" id="adminUserPagination"></ul>
+    </nav>
+</div>
+
+@section Scripts {
+<script>
+    let currentPage = 1;
+
+    async function loadAdminUsers(page = 1) {
+        currentPage = page;
+        const tbody = document.getElementById("adminUsersTbody");
+        const pagination = document.getElementById("adminUserPagination");
+        const kw = document.getElementById("auKeyword").value.trim();
+        const isLocked = document.getElementById("auIsLocked").value;
+        const currentAdmin = ApiClient.getUser();
+
+        const params = new URLSearchParams({ page, pageSize: 10 });
+        if (kw) params.set("keyword", kw);
+        if (isLocked !== "") params.set("isLocked", isLocked);
+
+        try {
+            const res = await ApiClient.request(`/api/admin/users?${params.toString()}`);
+            const paged = res.data;
+            document.getElementById("auTotalText").textContent = `Tổng số: ${paged.totalItems} tài khoản`;
+
+            if (!paged.items || paged.items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">Không tìm thấy người dùng nào.</td></tr>`;
+                pagination.innerHTML = "";
+                return;
+            }
+
+            tbody.innerHTML = paged.items.map(u => {
+                const isSelf = currentAdmin && currentAdmin.id === u.id;
+                const roleBadge = u.role === "ADMIN"
+                    ? `<span class="badge bg-warning text-dark">ADMIN</span>`
+                    : `<span class="badge bg-secondary">USER</span>`;
+
+                const statusBadge = u.isLocked
+                    ? `<span class="badge bg-danger"><i class="bi bi-lock-fill me-1"></i>Đã khóa</span>`
+                    : `<span class="badge bg-success"><i class="bi bi-unlock-fill me-1"></i>Hoạt động</span>`;
+
+                const lockBtn = isSelf
+                    ? `<span class="text-muted small fst-italic">Tài khoản hiện tại</span>`
+                    : u.isLocked
+                    ? `<button class="btn btn-sm btn-outline-success" onclick="toggleLockUser(${u.id}, false)">
+                           <i class="bi bi-unlock me-1"></i>Mở khóa
+                       </button>`
+                    : `<button class="btn btn-sm btn-outline-danger" onclick="toggleLockUser(${u.id}, true)">
+                           <i class="bi bi-lock me-1"></i>Khóa TK
+                       </button>`;
+
+                return `
+                    <tr>
+                        <td class="fw-bold">#${u.id}</td>
+                        <td class="fw-semibold">${ApiClient.escapeHtml(u.fullName)}</td>
+                        <td>
+                            <div>${ApiClient.escapeHtml(u.email)}</div>
+                            <small class="text-muted">${ApiClient.escapeHtml(u.phone || "Chưa cập nhật SĐT")}</small>
+                        </td>
+                        <td>${roleBadge}</td>
+                        <td>${statusBadge}</td>
+                        <td class="small">${ApiClient.formatDate(u.createdAt)}</td>
+                        <td class="text-end">${lockBtn}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            let pagesHtml = "";
+            if (paged.totalPages > 1) {
+                for (let i = 1; i <= paged.totalPages; i++) {
+                    pagesHtml += `<li class="page-item ${i === paged.page ? 'active' : ''}">
+                        <button class="page-link" onclick="loadAdminUsers(${i})">${i}</button>
+                    </li>`;
+                }
+            }
+            pagination.innerHTML = pagesHtml;
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-danger text-center py-3">${ApiClient.escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    async function toggleLockUser(userId, lockState) {
+        const actionText = lockState ? "KHÓA" : "MỞ KHÓA";
+        if (!confirm(`Bạn có chắc chắn muốn ${actionText} tài khoản #${userId}?`)) return;
+
+        try {
+            const res = await ApiClient.request(`/api/admin/users/${userId}/lock`, {
+                method: "PATCH",
+                body: { isLocked: lockState }
+            });
+            ApiClient.showToast(res.message);
+            await loadAdminUsers(currentPage);
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!ApiClient.requireAuth(true)) return;
+        loadAdminUsers(1);
+
+        document.getElementById("adminUserFilterForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            loadAdminUsers(1);
+        });
+    });
+</script>
+}

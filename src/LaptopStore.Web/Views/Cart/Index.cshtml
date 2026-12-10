@@ -1,0 +1,178 @@
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="bi bi-cart3 text-primary me-2"></i>Giỏ hàng của bạn</h3>
+        <button type="button" class="btn btn-sm btn-outline-danger d-none" id="btnClearCart">
+            <i class="bi bi-trash me-1"></i>Làm trống giỏ hàng
+        </button>
+    </div>
+
+    <div id="cartContainer">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function loadCart() {
+        const container = document.getElementById("cartContainer");
+        const btnClear = document.getElementById("btnClearCart");
+
+        try {
+            const res = await ApiClient.request("/api/cart");
+            const cart = res.data;
+            await ApiClient.refreshCartBadge();
+
+            if (!cart.items || cart.items.length === 0) {
+                btnClear.classList.add("d-none");
+                container.innerHTML = `
+                    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+                        <div class="card-body">
+                            <i class="bi bi-cart-x display-3 text-secondary"></i>
+                            <h5 class="fw-bold mt-3">Giỏ hàng của bạn đang trống</h5>
+                            <p class="text-muted">Hãy chọn cho mình chiếc Laptop ưng ý để tiếp tục đặt hàng nhé.</p>
+                            <a href="/Products" class="btn btn-primary px-4 fw-semibold">
+                                <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+                            </a>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            btnClear.classList.remove("d-none");
+
+            const rowsHtml = cart.items.map(item => `
+                <tr>
+                    <td style="min-width: 260px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="${ApiClient.escapeHtml(item.imageUrl || 'https://placehold.co/120x90?text=Laptop')}"
+                                 class="rounded border" style="width: 72px; height: 54px; object-fit: cover;" />
+                            <div>
+                                <a href="/Products/Detail/${item.productId}" class="fw-bold text-dark text-decoration-none d-block">
+                                    ${ApiClient.escapeHtml(item.productName)}
+                                </a>
+                                <small class="text-muted">Hãng: ${ApiClient.escapeHtml(item.brand)} | Kho còn: <strong>${item.availableStock}</strong></small>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="align-middle fw-semibold">${ApiClient.formatVnd(item.unitPrice)}</td>
+                    <td class="align-middle" style="width: 150px;">
+                        <div class="input-group input-group-sm">
+                            <button class="btn btn-outline-secondary" type="button"
+                                    onclick="changeQty(${item.productId}, ${item.quantity - 1})" ${item.quantity <= 1 ? 'disabled' : ''}>-</button>
+                            <input type="number" class="form-control text-center" value="${item.quantity}" min="1" max="${item.availableStock}"
+                                   onchange="changeQty(${item.productId}, this.value)" />
+                            <button class="btn btn-outline-secondary" type="button"
+                                    onclick="changeQty(${item.productId}, ${item.quantity + 1})" ${item.quantity >= item.availableStock ? 'disabled' : ''}>+</button>
+                        </div>
+                    </td>
+                    <td class="align-middle fw-bold text-danger">${ApiClient.formatVnd(item.lineTotal)}</td>
+                    <td class="align-middle text-end">
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeItem(${item.productId})" title="Xóa khỏi giỏ">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+
+            container.innerHTML = `
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Sản phẩm</th>
+                                            <th>Đơn giá</th>
+                                            <th>Số lượng</th>
+                                            <th>Thành tiền</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rowsHtml}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3">Tóm tắt đơn hàng</h5>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Tổng số lượng:</span>
+                                    <span class="fw-semibold">${cart.totalItems} sản phẩm</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Phí vận chuyển:</span>
+                                    <span class="text-success fw-semibold">Miễn phí toàn quốc</span>
+                                </div>
+                                <hr />
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <span class="fw-bold">Tổng thanh toán:</span>
+                                    <span class="fs-4 fw-bold text-danger">${ApiClient.formatVnd(cart.totalAmount)}</span>
+                                </div>
+                                <a href="/Cart/Checkout" class="btn btn-primary w-100 py-2 fw-bold">
+                                    Tiến hành đặt hàng (COD) <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                                <a href="/Products" class="btn btn-outline-secondary w-100 mt-2 btn-sm">
+                                    Chọn thêm sản phẩm khác
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (err) {
+            container.innerHTML = `<div class="alert alert-danger">${ApiClient.escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    async function changeQty(productId, newQty) {
+        const qty = Number(newQty);
+        if (qty < 1) return;
+        try {
+            const res = await ApiClient.request(`/api/cart/items/${productId}`, {
+                method: "PUT",
+                body: { quantity: qty }
+            });
+            ApiClient.showToast(res.message);
+            await loadCart();
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+            await loadCart();
+        }
+    }
+
+    async function removeItem(productId) {
+        try {
+            const res = await ApiClient.request(`/api/cart/items/${productId}`, { method: "DELETE" });
+            ApiClient.showToast(res.message);
+            await loadCart();
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!ApiClient.requireAuth(false)) return;
+        loadCart();
+
+        document.getElementById("btnClearCart").addEventListener("click", async () => {
+            if (!confirm("Bạn có chắc muốn xóa toàn bộ sản phẩm khỏi giỏ hàng?")) return;
+            try {
+                const res = await ApiClient.request("/api/cart", { method: "DELETE" });
+                ApiClient.showToast(res.message);
+                await loadCart();
+            } catch (err) {
+                ApiClient.showToast(err.message, "error");
+            }
+        });
+    });
+</script>
+}

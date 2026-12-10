@@ -1,0 +1,865 @@
+{
+  "executedAtUtc": "2026-12-09T16:14:13.5924748Z",
+  "environment": "Windows / .NET 8.0.28 / EF Core 8.0.11 / SQL Server LocalDB",
+  "totalTestCases": 88,
+  "passedCount": 88,
+  "failedCount": 0,
+  "avgTcResponseMs": 56.61,
+  "maxTcResponseMs": 800,
+  "minTcResponseMs": 0,
+  "concurrencyProbe": {
+    "userAStatus": 201,
+    "userBStatus": 400,
+    "stockAfter": 0
+  },
+  "rateLimitProbe": {
+    "rapidFailedLogins": 20,
+    "throttled429Count": 0
+  },
+  "burstPerformance150Requests": [
+    {
+      "endpoint": "GET /api/products (Phân trang)",
+      "totalRequests": 30,
+      "successCount": 30,
+      "avgMs": 7.13,
+      "minMs": 4,
+      "p50Ms": 7,
+      "p95Ms": 12,
+      "maxMs": 14
+    },
+    {
+      "endpoint": "GET /api/products (Lọc phức hợp)",
+      "totalRequests": 30,
+      "successCount": 30,
+      "avgMs": 7.77,
+      "minMs": 2,
+      "p50Ms": 7,
+      "p95Ms": 16,
+      "maxMs": 18
+    },
+    {
+      "endpoint": "GET /api/products/1 (Chi tiết SP)",
+      "totalRequests": 30,
+      "successCount": 30,
+      "avgMs": 2.13,
+      "minMs": 1,
+      "p50Ms": 2,
+      "p95Ms": 5,
+      "maxMs": 5
+    },
+    {
+      "endpoint": "GET /api/cart (Giỏ hàng JWT)",
+      "totalRequests": 30,
+      "successCount": 30,
+      "avgMs": 7.1,
+      "minMs": 2,
+      "p50Ms": 7,
+      "p95Ms": 14,
+      "maxMs": 15
+    },
+    {
+      "endpoint": "GET /api/orders/my-orders (Đơn hàng JWT)",
+      "totalRequests": 30,
+      "successCount": 30,
+      "avgMs": 12.17,
+      "minMs": 5,
+      "p50Ms": 9,
+      "p95Ms": 24,
+      "maxMs": 81
+    }
+  ],
+  "testCaseResults": [
+    {
+      "TcId": "TC-001",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 201,
+      "ElapsedMs": 800,
+      "Passed": true,
+      "ActualResult": "HTTP 201; success=true, tạo user id=1002, role=USER, isLocked=false (800ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-002",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 200,
+      "ElapsedMs": 479,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, nhận JWT Bearer hợp lệ (role=USER) (479ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-003",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 200,
+      "ElapsedMs": 302,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, nhận JWT ADMIN (id=1) (302ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-004",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 200,
+      "ElapsedMs": 166,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, cập nhật và đối chiếu GET hồ sơ khớp 100% (166ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-005",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 200,
+      "ElapsedMs": 324,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, đổi mật khẩu và đăng nhập lại bằng mật khẩu mới HTTP 200 (324ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-006",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 9,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, trả 3 lỗi validation rõ ràng (9ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-007",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, báo lỗi xác nhận mật khẩu không khớp (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-008",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 401,
+      "ElapsedMs": 235,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, từ chối đăng nhập và không cấp token (235ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-009",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 273,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, message=\"Mật khẩu hiện tại không chính xác.\" (273ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-010",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn mật khẩu 5 ký tự (< biên 6) (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-011",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 201,
+      "ElapsedMs": 249,
+      "Passed": true,
+      "ActualResult": "HTTP 201; success=true, đăng ký thành công đúng biên tối thiểu (tên 2, MK 6 ký tự) (249ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-012",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 22,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn phân trang ngoài biên (page=0, pageSize=51) (22ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-013",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 401,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, trả khung JSON 401 khi không có Token (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-014",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 401,
+      "ElapsedMs": 12,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, phát hiện đúng Token hết hạn: \"Phiên đăng nhập (Token) đã hết hạn. Vui lòng đăng nhập lại.\" (12ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-015",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 403,
+      "ElapsedMs": 6,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, chặn USER gọi API của ADMIN (HTTP 403) (6ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-016",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 200,
+      "ElapsedMs": 119,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, toàn bộ cây JSON không rò rỉ password/passwordHash (119ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-017",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 401,
+      "ElapsedMs": 6,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, vô hiệu hóa payload SQL Injection tại Login (6ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-018",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, [NoHtmlScript] chặn thẻ <script> XSS (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-019",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 409,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 409; success=false, phát hiện trùng email không phân biệt hoa/thường (HTTP 409) (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-020",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 403,
+      "ElapsedMs": 303,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, chặn đăng nhập tài khoản đang bị khóa (HTTP 403) (303ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-021",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 403,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, chặn tức thì JWT còn hạn ngay khi Admin khóa tài khoản (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-022",
+      "Module": "Quản lý tài khoản",
+      "HttpStatus": 400,
+      "ElapsedMs": 6,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, ngăn Admin tự khóa tài khoản của chính mình (6ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-023",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 89,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, trả 9 SP/trang, totalItems=18 (89ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-024",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 163,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, lọc ra 2 mẫu ASUS 16GB đúng khoảng giá & tăng dần (163ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-025",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 118,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, 8 thương hiệu, đầy đủ cấu hình chi tiết Laptop #1 (118ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-026",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 201,
+      "ElapsedMs": 82,
+      "Passed": true,
+      "ActualResult": "HTTP 201; success=true, tạo mới Laptop id=1002 (82ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-027",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 94,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, cập nhật RAM=32GB DDR4, Price=22.490.000, Stock=20 (94ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-028",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 404,
+      "ElapsedMs": 12,
+      "Passed": true,
+      "ActualResult": "HTTP 404; success=false, trả HTTP 404 khi ID không tồn tại (12ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-029",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 3,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, bắt đủ 5 lỗi thiếu thông số kỹ thuật (3ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-030",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 404,
+      "ElapsedMs": 10,
+      "Passed": true,
+      "ActualResult": "HTTP 404; success=false, trả HTTP 404 khi sửa SP không tồn tại (10ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-031",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 5,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn giá bán dưới biên 1.000 VNĐ (price=999) (5ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-032",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 5,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn tồn kho âm (stock=-1) (5ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-033",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 3,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn truy vấn ID biên không hợp lệ (id=0) (3ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-034",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 3,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn pageSize=51 vượt trần 50 (3ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-035",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 401,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, chặn thêm SP khi không có JWT Token (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-036",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 401,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, chặn thêm SP khi JWT Token hết hạn (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-037",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 403,
+      "ElapsedMs": 3,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, chặn USER gọi API xóa SP của ADMIN (HTTP 403) (3ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-038",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 38,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, items=[], bảng Products toàn vẹn (19 SP) (38ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-039",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 5,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn payload XSS <img onerror=...> trong tên SP (5ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-040",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 400,
+      "ElapsedMs": 6,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, báo lỗi khi minPrice > maxPrice (6ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-041",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 132,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, xóa cứng thành công SP chưa có đơn (GET lại trả 404) (132ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-042",
+      "Module": "Quản lý sản phẩm",
+      "HttpStatus": 200,
+      "ElapsedMs": 19,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, tự động xóa mềm (ẩn Public 404, bảo toàn hóa đơn lịch sử HTTP 200) (19ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-043",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 22,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, lấy thông tin giỏ hàng thành công (22ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-044",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 13,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, thêm 2x SP #4, totalItems=2, totalAmount=30.980.000đ (13ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-045",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 23,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, cập nhật số lượng SP #4 thành 3, totalAmount=46.470.000đ (23ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-046",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 19,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, xóa sản phẩm khỏi giỏ, totalItems=0 (19ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-047",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 404,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 404; success=false, trả HTTP 404 khi thêm SP không tồn tại (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-048",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 404,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 404; success=false, trả HTTP 404 khi xóa SP không có trong giỏ (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-049",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn số lượng biên dưới quantity=0 (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-050",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn số lượng vượt biên quantity=100 (> 99) (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-051",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 10,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, thêm thành công chạm đúng biên tồn kho (SP #16 Stock=1) (10ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-052",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 401,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, chặn xem giỏ hàng khi thiếu JWT Token (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-053",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 401,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, chặn thêm giỏ khi JWT Token hết hạn (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-054",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 13,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, giữ giá gốc 15.490.000đ (bỏ qua giá giả 1.000đ) và cô lập giỏ giữa 2 User (13ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-055",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 15,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, tự động cộng dồn thành 1 dòng duy nhất với quantity=3 (15ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-056",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 9,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn đặt 2 máy khi SP #16 chỉ còn Stock=1 (9ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-057",
+      "Module": "Giỏ hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 6,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn thêm SP #17 đã hết hàng (Stock=0) (6ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-058",
+      "Module": "Đặt hàng",
+      "HttpStatus": 201,
+      "ElapsedMs": 135,
+      "Passed": true,
+      "ActualResult": "HTTP 201; success=true, tạo đơn ORD-20261209-B9597B, totalAmount=51.470.000đ, làm trống giỏ (135ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-059",
+      "Module": "Đặt hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 5,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, tồn kho trừ chính xác (SP #2: 25->23, SP #4: 30->29) (5ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-060",
+      "Module": "Đặt hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 20,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, Snapshot đơn giá SP #4 trong đơn cũ giữ nguyên 15.490.000đ (20ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-061",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, bắt lỗi bỏ trống tên người nhận và địa chỉ (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-062",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 2,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, bắt lỗi SĐT sai định dạng (2ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-063",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 5,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, trả khung JSON 400 an toàn khi Body JSON lỗi cú pháp (5ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-064",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn địa chỉ dưới biên 5 ký tự (4 ký tự) (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-065",
+      "Module": "Đặt hàng",
+      "HttpStatus": 201,
+      "ElapsedMs": 92,
+      "Passed": true,
+      "ActualResult": "HTTP 201; success=true, mua máy cuối cùng (Stock 1->0, địa chỉ đúng biên 5 ký tự), đặt tiếp báo hết hàng 400 (92ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-066",
+      "Module": "Đặt hàng",
+      "HttpStatus": 401,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, chặn đặt hàng khi không có JWT Token (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-067",
+      "Module": "Đặt hàng",
+      "HttpStatus": 403,
+      "ElapsedMs": 8,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, từ chối đặt hàng ngay khi User vừa bị khóa (HTTP 403) (8ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-068",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 12,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn Blind XSS trong ghi chú đơn hàng (12ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-069",
+      "Module": "Đặt hàng",
+      "HttpStatus": 201,
+      "ElapsedMs": 50,
+      "Passed": true,
+      "ActualResult": "HTTP 201; success=true, lưu chuỗi thuần qua Parameterized Query, TotalAmount=33.490.000đ không bị sửa về 0 (50ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-070",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 21,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, từ chối đặt hàng khi giỏ hàng đang trống (21ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-071",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 10,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, báo thiếu kho và Rollback Transaction thành công (SP #1 giữ nguyên Stock=15) (10ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-072",
+      "Module": "Đặt hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn đặt hàng khi sản phẩm vừa bị Admin xóa khỏi kinh doanh (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-073",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 75,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, trả 4 đơn cá nhân đúng trạng thái Pending (75ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-074",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 37,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, chuyển Cancelled và hoàn kho SP #3 (9->10) (37ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-075",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 111,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, Admin tra cứu thấy 6 đơn hàng khớp mã ORD- (111ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-076",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 32,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, chuyển tuần tự hợp lệ Pending -> Shipping -> Completed (32ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-077",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 404,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 404; success=false, trả HTTP 404 khi đơn hàng không tồn tại (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-078",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 6,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn mã trạng thái không hợp lệ (6ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-079",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 14,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn phân trang đơn hàng ngoài biên (14ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-080",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 3,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn cancelReason dài 301 ký tự (> biên 300) (3ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-081",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 401,
+      "ElapsedMs": 0,
+      "Passed": true,
+      "ActualResult": "HTTP 401; success=false, chặn xem đơn hàng khi không có Token (0ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-082",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 403,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, chặn USER gọi API quản trị đơn hàng của ADMIN (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-083",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 403,
+      "ElapsedMs": 8,
+      "Passed": true,
+      "ActualResult": "HTTP 403; success=false, chặn hoàn toàn User B xem/hủy đơn của User A (Chống IDOR HTTP 403) (8ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-084",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 1,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn mã độc XSS <svg onload=...> trong lý do hủy (1ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-085",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 10,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, items=[], vô hiệu hóa SQLi trên tìm kiếm đơn Admin (10ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-086",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 8,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, từ chối cho User hủy đơn đã Hoàn thành (Order #1) (8ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-087",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 400,
+      "ElapsedMs": 7,
+      "Passed": true,
+      "ActualResult": "HTTP 400; success=false, chặn nhảy cóc Pending->Completed và chặn lùi Completed->Cancelled (7ms)",
+      "ErrorDetail": null
+    },
+    {
+      "TcId": "TC-088",
+      "Module": "Quản lý đơn hàng",
+      "HttpStatus": 200,
+      "ElapsedMs": 11,
+      "Passed": true,
+      "ActualResult": "HTTP 200; success=true, Admin hủy đơn đang giao (Shipping->Cancelled) và hoàn kho SP #12 (15->16) (11ms)",
+      "ErrorDetail": null
+    }
+  ]
+}

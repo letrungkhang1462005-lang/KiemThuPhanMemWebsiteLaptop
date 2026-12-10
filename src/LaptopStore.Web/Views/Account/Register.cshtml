@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow rounded-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <h4 class="fw-bold">Tạo tài khoản mới</h4>
+                        <p class="text-muted small mb-0">Trải nghiệm mua sắm laptop chính hãng tại LaptopStore VN</p>
+                    </div>
+
+                    <div id="regErrorAlert" class="alert alert-danger small d-none"></div>
+
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="regFullName" required minlength="2" maxlength="100" placeholder="Nguyễn Văn An" />
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="regEmail" required placeholder="an.nguyen@example.com" />
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold">Số điện thoại</label>
+                                <input type="tel" class="form-control" id="regPhone" placeholder="0901234567" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Địa chỉ nhận hàng mặc định</label>
+                            <input type="text" class="form-control" id="regAddress" maxlength="300" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố" />
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="regPassword" required minlength="6" placeholder="Ít nhất 6 ký tự" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="regConfirmPassword" required minlength="6" placeholder="Nhập lại mật khẩu" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2" id="btnRegSubmit">
+                            <i class="bi bi-person-plus-fill me-1"></i>Đăng ký tài khoản
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 small">
+                        Đã có tài khoản? <a href="/Account/Login" class="fw-semibold text-decoration-none">Đăng nhập tại đây</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById("regErrorAlert");
+            const btn = document.getElementById("btnRegSubmit");
+            alertBox.classList.add("d-none");
+            btn.disabled = true;
+
+            try {
+                await ApiClient.request("/api/auth/register", {
+                    method: "POST",
+                    body: {
+                        fullName: document.getElementById("regFullName").value.trim(),
+                        email: document.getElementById("regEmail").value.trim(),
+                        phone: document.getElementById("regPhone").value.trim() || null,
+                        address: document.getElementById("regAddress").value.trim() || null,
+                        password: document.getElementById("regPassword").value,
+                        confirmPassword: document.getElementById("regConfirmPassword").value
+                    }
+                });
+
+                ApiClient.showToast("Đăng ký thành công! Vui lòng đăng nhập.");
+                setTimeout(() => { window.location.href = "/Account/Login"; }, 800);
+            } catch (err) {
+                alertBox.textContent = err.message;
+                alertBox.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,288 @@
+@{
+    ViewData["Title"] = "Quản trị Sản phẩm Laptop";
+}
+
+<div class="container py-4">
+    <!-- Admin Nav -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+        <div>
+            <span class="badge bg-warning text-dark mb-1">ADMIN PORTAL</span>
+            <h3 class="fw-bold mb-0">Quản lý Sản phẩm Laptop</h3>
+        </div>
+        <ul class="nav nav-pills admin-nav-pills gap-2">
+            <li class="nav-item"><a class="nav-link active" href="/Admin/Products"><i class="bi bi-laptop me-1"></i>Sản phẩm</a></li>
+            <li class="nav-item"><a class="nav-link bg-white border" href="/Admin/Orders"><i class="bi bi-box-seam me-1"></i>Đơn hàng</a></li>
+            <li class="nav-item"><a class="nav-link bg-white border" href="/Admin/Users"><i class="bi bi-people me-1"></i>Người dùng</a></li>
+        </ul>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <form id="adminProdSearchForm" class="d-flex gap-2">
+                <input type="text" id="apKeyword" class="form-control form-control-sm" placeholder="Tìm tên máy, hãng, CPU..." style="width: 260px;" />
+                <button type="submit" class="btn btn-sm btn-dark"><i class="bi bi-search me-1"></i>Tìm</button>
+            </form>
+            <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" id="btnOpenCreateModal">
+                <i class="bi bi-plus-lg me-1"></i>Thêm Laptop mới
+            </button>
+        </div>
+    </div>
+
+    <!-- Bảng sản phẩm -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Laptop</th>
+                        <th>Cấu hình tóm tắt</th>
+                        <th>Giá bán</th>
+                        <th>Tồn kho</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductsTbody">
+                    <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="mt-3 d-flex justify-content-center">
+        <ul class="pagination pagination-sm" id="adminProdPagination"></ul>
+    </nav>
+</div>
+
+<!-- Modal Thêm / Sửa Laptop -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form id="productCrudForm">
+                <div class="modal-header bg-slate-900 text-light">
+                    <h5 class="modal-title fw-bold" id="productModalTitle">Thêm Laptop mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="prodModalError" class="alert alert-danger small d-none"></div>
+                    <input type="hidden" id="pmId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Tên Laptop <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmName" required minlength="3" maxlength="200" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Hãng sản xuất <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmBrand" required placeholder="ASUS, Dell, Lenovo..." />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">CPU <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmCpu" required placeholder="Intel Core i7-13650HX" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">RAM <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmRam" required placeholder="16GB DDR5 4800MHz" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Ổ cứng (Storage) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmStorage" required placeholder="512GB SSD NVMe" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Card đồ họa (GPU) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmGpu" required placeholder="NVIDIA RTX 4060 8GB" />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold">Màn hình <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="pmScreen" required placeholder="16 inch FHD+ 165Hz 100% sRGB" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control form-control-sm" id="pmPrice" required min="1000" step="10000" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Tồn kho <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control form-control-sm" id="pmStock" required min="0" max="100000" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">URL Ảnh sản phẩm</label>
+                            <input type="text" class="form-control form-control-sm" id="pmImageUrl" placeholder="Để trống tự tạo ảnh mẫu" />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold">Mô tả chi tiết</label>
+                            <textarea class="form-control form-control-sm" id="pmDescription" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold px-4">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let prodModal;
+    let currentPage = 1;
+
+    async function loadAdminProducts(page = 1) {
+        currentPage = page;
+        const tbody = document.getElementById("adminProductsTbody");
+        const pagination = document.getElementById("adminProdPagination");
+        const kw = document.getElementById("apKeyword").value.trim();
+
+        const params = new URLSearchParams({ page, pageSize: 10 });
+        if (kw) params.set("keyword", kw);
+
+        try {
+            const res = await ApiClient.request(`/api/products?${params.toString()}`);
+            const paged = res.data;
+
+            if (!paged.items || paged.items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Không có sản phẩm nào.</td></tr>`;
+                pagination.innerHTML = "";
+                return;
+            }
+
+            tbody.innerHTML = paged.items.map(p => `
+                <tr>
+                    <td class="fw-bold">#${p.id}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="${ApiClient.escapeHtml(p.imageUrl || 'https://placehold.co/80x60?text=Laptop')}"
+                                 class="rounded border" style="width: 56px; height: 42px; object-fit: cover;" />
+                            <div>
+                                <div class="fw-bold small">${ApiClient.escapeHtml(p.name)}</div>
+                                <span class="badge bg-secondary">${ApiClient.escapeHtml(p.brand)}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small text-muted">
+                        ${ApiClient.escapeHtml(p.cpu)}<br/>
+                        <strong>${ApiClient.escapeHtml(p.ram)}</strong> | ${ApiClient.escapeHtml(p.storage)} | ${ApiClient.escapeHtml(p.gpu)}
+                    </td>
+                    <td class="fw-bold text-danger">${ApiClient.formatVnd(p.price)}</td>
+                    <td>
+                        <span class="badge ${p.stock <= 0 ? 'bg-danger' : p.stock <= 3 ? 'bg-warning text-dark' : 'bg-success'}">
+                            ${p.stock} máy
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditProduct(${p.id})">
+                            <i class="bi bi-pencil-square"></i> Sửa
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${p.id})">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+
+            let pagesHtml = "";
+            if (paged.totalPages > 1) {
+                for (let i = 1; i <= paged.totalPages; i++) {
+                    pagesHtml += `<li class="page-item ${i === paged.page ? 'active' : ''}">
+                        <button class="page-link" onclick="loadAdminProducts(${i})">${i}</button>
+                    </li>`;
+                }
+            }
+            pagination.innerHTML = pagesHtml;
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-danger text-center py-3">${ApiClient.escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    async function openEditProduct(id) {
+        try {
+            const res = await ApiClient.request(`/api/products/${id}`);
+            const p = res.data;
+            document.getElementById("prodModalError").classList.add("d-none");
+            document.getElementById("productModalTitle").textContent = `Cập nhật Laptop #${p.id}`;
+            document.getElementById("pmId").value = p.id;
+            document.getElementById("pmName").value = p.name;
+            document.getElementById("pmBrand").value = p.brand;
+            document.getElementById("pmCpu").value = p.cpu;
+            document.getElementById("pmRam").value = p.ram;
+            document.getElementById("pmStorage").value = p.storage;
+            document.getElementById("pmGpu").value = p.gpu;
+            document.getElementById("pmScreen").value = p.screen;
+            document.getElementById("pmPrice").value = p.price;
+            document.getElementById("pmStock").value = p.stock;
+            document.getElementById("pmImageUrl").value = p.imageUrl || "";
+            document.getElementById("pmDescription").value = p.description || "";
+            prodModal.show();
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    async function deleteProduct(id) {
+        if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm #${id}? (Nếu đã có trong đơn hàng cũ hệ thống sẽ tự động xóa mềm).`)) return;
+        try {
+            const res = await ApiClient.request(`/api/products/${id}`, { method: "DELETE" });
+            ApiClient.showToast(res.message);
+            await loadAdminProducts(currentPage);
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!ApiClient.requireAuth(true)) return;
+
+        prodModal = new bootstrap.Modal(document.getElementById("productModal"));
+        loadAdminProducts(1);
+
+        document.getElementById("adminProdSearchForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            loadAdminProducts(1);
+        });
+
+        document.getElementById("btnOpenCreateModal").addEventListener("click", () => {
+            document.getElementById("productCrudForm").reset();
+            document.getElementById("pmId").value = "";
+            document.getElementById("prodModalError").classList.add("d-none");
+            document.getElementById("productModalTitle").textContent = "Thêm Laptop mới";
+            prodModal.show();
+        });
+
+        document.getElementById("productCrudForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("prodModalError");
+            errBox.classList.add("d-none");
+
+            const id = document.getElementById("pmId").value;
+            const payload = {
+                name: document.getElementById("pmName").value.trim(),
+                brand: document.getElementById("pmBrand").value.trim(),
+                cpu: document.getElementById("pmCpu").value.trim(),
+                ram: document.getElementById("pmRam").value.trim(),
+                storage: document.getElementById("pmStorage").value.trim(),
+                gpu: document.getElementById("pmGpu").value.trim(),
+                screen: document.getElementById("pmScreen").value.trim(),
+                price: Number(document.getElementById("pmPrice").value),
+                stock: Number(document.getElementById("pmStock").value),
+                imageUrl: document.getElementById("pmImageUrl").value.trim() || null,
+                description: document.getElementById("pmDescription").value.trim() || null
+            };
+
+            try {
+                const res = await ApiClient.request(id ? `/api/products/${id}` : "/api/products", {
+                    method: id ? "PUT" : "POST",
+                    body: payload
+                });
+                prodModal.hide();
+                ApiClient.showToast(res.message);
+                await loadAdminProducts(id ? currentPage : 1);
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+            }
+        });
+    });
+</script>
+}

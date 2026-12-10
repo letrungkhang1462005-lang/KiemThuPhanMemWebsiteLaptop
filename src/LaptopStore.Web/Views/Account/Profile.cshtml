@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<div class="container py-4">
+    <h3 class="fw-bold mb-4"><i class="bi bi-person-vcard text-primary me-2"></i>Quản lý Hồ sơ cá nhân</h3>
+
+    <div class="row g-4">
+        <!-- Cập nhật thông tin hồ sơ -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Thông tin tài khoản</h5>
+                    <form id="profileForm">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold">Email (Không thể thay đổi)</label>
+                                <input type="email" class="form-control bg-light" id="pfEmail" readonly />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Vai trò</label>
+                                <input type="text" class="form-control bg-light fw-bold" id="pfRole" readonly />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="pfFullName" required minlength="2" maxlength="100" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Số điện thoại</label>
+                            <input type="tel" class="form-control" id="pfPhone" placeholder="0901234567" />
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Địa chỉ giao hàng mặc định</label>
+                            <textarea class="form-control" id="pfAddress" rows="2" maxlength="300"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary fw-semibold px-4">
+                            <i class="bi bi-save me-1"></i>Lưu thay đổi
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Đổi mật khẩu -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-key text-warning me-2"></i>Đổi mật khẩu</h5>
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                            <input type="password" class="form-control" id="cpCurrent" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                            <input type="password" class="form-control" id="cpNew" required minlength="6" />
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
+                            <input type="password" class="form-control" id="cpConfirm" required minlength="6" />
+                        </div>
+                        <button type="submit" class="btn btn-warning fw-semibold w-100">
+                            <i class="bi bi-shield-check me-1"></i>Cập nhật mật khẩu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!ApiClient.requireAuth(false)) return;
+
+        try {
+            const res = await ApiClient.request("/api/users/profile");
+            const u = res.data;
+            document.getElementById("pfEmail").value = u.email;
+            document.getElementById("pfRole").value = u.role;
+            document.getElementById("pfFullName").value = u.fullName || "";
+            document.getElementById("pfPhone").value = u.phone || "";
+            document.getElementById("pfAddress").value = u.address || "";
+        } catch (err) {
+            ApiClient.showToast(err.message, "error");
+        }
+
+        document.getElementById("profileForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                const res = await ApiClient.request("/api/users/profile", {
+                    method: "PUT",
+                    body: {
+                        fullName: document.getElementById("pfFullName").value.trim(),
+                        phone: document.getElementById("pfPhone").value.trim() || null,
+                        address: document.getElementById("pfAddress").value.trim() || null
+                    }
+                });
+                ApiClient.updateStoredUser(res.data);
+                ApiClient.showToast(res.message);
+            } catch (err) {
+                ApiClient.showToast(err.message, "error");
+            }
+        });
+
+        document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                const res = await ApiClient.request("/api/users/change-password", {
+                    method: "PUT",
+                    body: {
+                        currentPassword: document.getElementById("cpCurrent").value,
+                        newPassword: document.getElementById("cpNew").value,
+                        confirmNewPassword: document.getElementById("cpConfirm").value
+                    }
+                });
+                document.getElementById("changePasswordForm").reset();
+                ApiClient.showToast(res.message);
+            } catch (err) {
+                ApiClient.showToast(err.message, "error");
+            }
+        });
+    });
+</script>
+}

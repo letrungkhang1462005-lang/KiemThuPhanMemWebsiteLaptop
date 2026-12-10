@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow rounded-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <div class="brand-icon mx-auto mb-2" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                            <i class="bi bi-person-lock"></i>
+                        </div>
+                        <h4 class="fw-bold">Đăng nhập hệ thống</h4>
+                        <p class="text-muted small mb-0">Sử dụng tài khoản LaptopStore để đặt hàng và quản lý đơn</p>
+                    </div>
+
+                    <div id="loginErrorAlert" class="alert alert-danger small d-none"></div>
+
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Email đăng nhập</label>
+                            <input type="email" class="form-control" id="loginEmail" required placeholder="name@example.com" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Mật khẩu</label>
+                            <input type="password" class="form-control" id="loginPassword" required placeholder="••••••••" />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2" id="btnLoginSubmit">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                        </button>
+                    </form>
+
+                    <!-- Nút điền nhanh tài khoản Demo cho Giảng viên / QA -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="small text-muted fw-semibold mb-2 text-center">Điền nhanh tài khoản mẫu (Seed Data):</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-dark w-50" id="btnFillCustomer">
+                                <i class="bi bi-person me-1"></i>Khách hàng
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-warning text-dark w-50" id="btnFillAdmin">
+                                <i class="bi bi-shield-lock me-1"></i>Admin
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4 small">
+                        Chưa có tài khoản? <a href="/Account/Register" class="fw-semibold text-decoration-none">Đăng ký ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("btnFillCustomer").addEventListener("click", () => {
+            document.getElementById("loginEmail").value = "khachhang1@laptopstore.vn";
+            document.getElementById("loginPassword").value = "User@123";
+        });
+
+        document.getElementById("btnFillAdmin").addEventListener("click", () => {
+            document.getElementById("loginEmail").value = "admin@laptopstore.vn";
+            document.getElementById("loginPassword").value = "Admin@123";
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById("loginErrorAlert");
+            const btn = document.getElementById("btnLoginSubmit");
+            alertBox.classList.add("d-none");
+            btn.disabled = true;
+
+            try {
+                const res = await ApiClient.request("/api/auth/login", {
+                    method: "POST",
+                    body: {
+                        email: document.getElementById("loginEmail").value.trim(),
+                        password: document.getElementById("loginPassword").value
+                    }
+                });
+
+                ApiClient.setSession(res.data.token, res.data.user);
+                ApiClient.showToast("Đăng nhập thành công!");
+
+                const params = new URLSearchParams(window.location.search);
+                const returnUrl = params.get("returnUrl");
+                setTimeout(() => {
+                    if (returnUrl && returnUrl.startsWith("/")) {
+                        window.location.href = returnUrl;
+                    } else if (res.data.user.role === "ADMIN") {
+                        window.location.href = "/Admin/Products";
+                    } else {
+                        window.location.href = "/";
+                    }
+                }, 400);
+            } catch (err) {
+                alertBox.textContent = err.message;
+                alertBox.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+</script>
+}

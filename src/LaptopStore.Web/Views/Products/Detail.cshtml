@@ -1,0 +1,112 @@
+@{
+    ViewData["Title"] = "Chi tiết Laptop";
+    var productId = ViewBag.ProductId ?? 0;
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/Products" class="text-decoration-none">Danh sách Laptop</a></li>
+            <li class="breadcrumb-item active" id="bcProductName">Chi tiết sản phẩm</li>
+        </ol>
+    </nav>
+
+    <div id="productDetailContainer">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="mt-2 text-muted">Đang tải thông tin chi tiết laptop...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const PRODUCT_ID = Number("@productId");
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const container = document.getElementById("productDetailContainer");
+        try {
+            const res = await ApiClient.request(`/api/products/${PRODUCT_ID}`);
+            const p = res.data;
+            document.getElementById("bcProductName").textContent = p.name;
+
+            const stockStatusHtml = p.stock > 0
+                ? `<span class="badge bg-success px-3 py-2"><i class="bi bi-check-circle me-1"></i>Còn hàng (${p.stock} máy sẵn kho)</span>`
+                : `<span class="badge bg-danger px-3 py-2"><i class="bi bi-x-circle me-1"></i>Tạm hết hàng</span>`;
+
+            const disabledAttr = p.stock <= 0 ? "disabled" : "";
+
+            container.innerHTML = `
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <div class="row g-0">
+                        <div class="col-lg-5 bg-slate-900 d-flex align-items-center justify-content-center p-4">
+                            <img src="${ApiClient.escapeHtml(p.imageUrl || 'https://placehold.co/600x400?text=Laptop')}"
+                                 alt="${ApiClient.escapeHtml(p.name)}" class="img-fluid rounded-3" style="max-height: 360px; object-fit: contain;" />
+                        </div>
+                        <div class="col-lg-7 p-4 p-lg-5 bg-white">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-dark">${ApiClient.escapeHtml(p.brand)}</span>
+                                ${stockStatusHtml}
+                            </div>
+                            <h2 class="fw-bold mb-3">${ApiClient.escapeHtml(p.name)}</h2>
+                            <div class="display-6 fw-bold text-danger mb-3">${ApiClient.formatVnd(p.price)}</div>
+                            <p class="text-secondary mb-4">${ApiClient.escapeHtml(p.description || "Sản phẩm laptop chính hãng phân phối tại LaptopStore VN.")}</p>
+
+                            <div class="row g-3 align-items-end mb-4">
+                                <div class="col-auto">
+                                    <label class="form-label small fw-semibold mb-1">Số lượng mua</label>
+                                    <input type="number" id="buyQty" class="form-control" value="1" min="1" max="${Math.max(1, p.stock)}" style="width: 100px;" ${disabledAttr} />
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" id="btnAddCart" class="btn btn-outline-primary px-4" ${disabledAttr}>
+                                        <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ
+                                    </button>
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" id="btnBuyNow" class="btn btn-primary px-4 fw-semibold" ${disabledAttr}>
+                                        <i class="bi bi-lightning-charge-fill me-1"></i>Mua ngay (COD)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="border-top pt-3">
+                                <h6 class="fw-bold mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Thông số kỹ thuật chi tiết</h6>
+                                <table class="table table-sm table-striped mb-0">
+                                    <tbody>
+                                        <tr><th style="width: 32%;">Thương hiệu</th><td>${ApiClient.escapeHtml(p.brand)}</td></tr>
+                                        <tr><th>Vi xử lý (CPU)</th><td>${ApiClient.escapeHtml(p.cpu)}</td></tr>
+                                        <tr><th>Bộ nhớ RAM</th><td>${ApiClient.escapeHtml(p.ram)}</td></tr>
+                                        <tr><th>Ổ cứng lưu trữ</th><td>${ApiClient.escapeHtml(p.storage)}</td></tr>
+                                        <tr><th>Card đồ họa (GPU)</th><td>${ApiClient.escapeHtml(p.gpu)}</td></tr>
+                                        <tr><th>Màn hình</th><td>${ApiClient.escapeHtml(p.screen)}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("btnAddCart")?.addEventListener("click", async () => {
+                const qty = Number(document.getElementById("buyQty").value || 1);
+                await ApiClient.addToCartQuick(p.id, qty);
+            });
+
+            document.getElementById("btnBuyNow")?.addEventListener("click", async () => {
+                const qty = Number(document.getElementById("buyQty").value || 1);
+                const ok = await ApiClient.addToCartQuick(p.id, qty);
+                if (ok) {
+                    window.location.href = "/Cart";
+                }
+            });
+        } catch (err) {
+            container.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-octagon me-2"></i>${ApiClient.escapeHtml(err.message)}
+                    <div class="mt-2"><a href="/Products" class="btn btn-sm btn-outline-danger">Quay lại danh sách</a></div>
+                </div>`;
+        }
+    });
+</script>
+}
